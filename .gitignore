@@ -1,0 +1,74 @@
+# Dependencies and generated builds
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Local browser checks, screenshots and downloaded indexes
+.taste-skill/
+.downloads/
+shots/
+PLAN.md
+names.json
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and editor files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Unused parts of the vendored frontend design kit
+public/assets/backgrounds/
+public/assets/components/
+public/assets/diagrams/
+public/assets/effects/
+public/assets/icons/
+public/assets/objects/
+public/assets/photos/
+public/assets/scenes/
+public/assets/ui/
+public/assets/starter.html
+
+# Keep only the layout runtime used by this page
+public/assets/layout/*
+!public/assets/layout/layout.css
+!public/assets/layout/layout.js
+
+# Keep only the motion runtime used by this page
+public/assets/motion/*
+!public/assets/motion/motion.css
+!public/assets/motion/motion.js
+
+# Keep only the selected scroll moment
+public/assets/moments/*
+!public/assets/moments/moments.js
+!public/assets/moments/lib.js
+!public/assets/moments/line-carries-colour/
+public/assets/moments/line-carries-colour/*
+!public/assets/moments/line-carries-colour/moment.css
+!public/assets/moments/line-carries-colour/moment.js
+
+# Keep only the Holiday Kit models loaded by src/tree.js
+public/assets/models/KENNEY-LICENSE.txt
+public/assets/models/holiday/*
+!public/assets/models/holiday/Textures/
+!public/assets/models/holiday/tree.glb
+!public/assets/models/holiday/candy-cane-red.glb
+!public/assets/models/holiday/gingerbread-man.glb
+!public/assets/models/holiday/present-a-cube.glb
+!public/assets/models/holiday/snowflake-a.glb
+!public/assets/models/holiday/sock-green.glb
+public/assets/models/holiday/Textures/*
+!public/assets/models/holiday/Textures/colormap.png

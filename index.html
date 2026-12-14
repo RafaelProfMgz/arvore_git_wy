@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR" data-type="software" data-radius="sharp" data-ground="sky" data-buttons="solid" data-motion>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Repoel: árvore 3D dos seus repositórios GitHub</title>
+  <meta name="description" content="Monte uma árvore de Natal 3D com até 100 repositórios públicos do GitHub e veja a pontuação de cada enfeite.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Repoel: sua árvore de repositórios em 3D">
+  <meta property="og:description" content="Repositórios públicos viram enfeites conforme atividade, documentação e sinais da comunidade.">
+  <meta property="og:image" content="share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#18191b">
+  <meta name="site-kind" content="software">
+  <meta name="page-type" content="software">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/system.css">
+  <link rel="stylesheet" href="/assets/motion/motion.css">
+  <link rel="stylesheet" href="/assets/layout/layout.css">
+  <link rel="stylesheet" href="/assets/moments/line-carries-colour/moment.css">
+  <link rel="stylesheet" href="/src/page.css">
+  <style>
+    :root {
+      --p-bg: #18191b; --p-surface: #222427; --p-ink: #eff0f1; --p-muted: #9c9ea3;
+      --p-accent: #ff4a1f; --p-accent-ink: #18191b; --p-action: #ff4a1f; --p-action-ink: #18191b;
+      --p-inv-bg: #eff0f1; --p-inv-surface: #dedfe0; --p-inv-ink: #18191b; --p-inv-muted: #5b5c5e;
+      --p-inv-accent: #18191b; --p-inv-accent-ink: #eff0f1; --p-inv-action: #18191b; --p-inv-action-ink: #eff0f1;
+      --font-display: "Host Grotesk", system-ui, sans-serif;
+      --font-text: "Host Grotesk", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --display-weight: 500;
+      --display-tracking: -0.035em;
+      --display-tracking-xl: -0.04em;
+    }
+  </style>
+  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+  <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+  <link rel="modulepreload" href="/assets/moments/moments.js">
+  <link rel="modulepreload" href="/assets/moments/lib.js">
+  <link rel="modulepreload" href="/assets/moments/line-carries-colour/moment.js">
+</head>
+<body>
+  <!-- type: software
+       deal: hero product, nav nav-centre, close close-type, footer footer-statement,
+       rhythm surface-pairs, buttons solid, mark dots, ground sky
+       moment: line-carries-colour em #pontuacao; effect: árvore Three.js solicitada -->
+  <header class="nav nav--centre">
+    <div class="wrap nav__bar">
+      <a class="skip-link" href="#top">Ir para o conteúdo</a>
+      <a class="nav__logo" href="#top" aria-label="Repoel, início"><span class="mark" data-mark="dots" aria-hidden="true"></span>Repoel</a>
+      <nav class="nav__links" aria-label="Principal">
+        <div class="nav__item"><a class="nav__link" href="#arvore">Árvore</a></div>
+        <div class="nav__item"><a class="nav__link" href="#processo">Processo</a></div>
+        <div class="nav__item"><a class="nav__link" href="#pontuacao">Pontuação</a></div>
+      </nav>
+      <div class="nav__actions">
+        <a class="btn btn--primary" href="#top">Montar minha árvore</a>
+      </div>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Abrir menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero hero--product" data-enter aria-labelledby="hero-h">
+      <div class="wrap">
+        <div class="hero-text hero__in">
+          <div class="hero__head">
+            <div class="hero-copy">
+              <h1 id="hero-h">Árvore 3D para seus repositórios</h1>
+              <p class="hero__lead">Digite um usuário do GitHub. O Repoel lê até 100 repositórios públicos e converte dez sinais em enfeites diferentes.</p>
+            </div>
+            <form class="repo-form" data-github-form novalidate>
+              <label for="github-user">Usuário do GitHub</label>
+              <div class="repo-form__row">
+                <span class="repo-form__prefix" aria-hidden="true">@</span>
+                <input id="github-user" name="user" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="39" aria-describedby="github-user-help github-user-error" required>
+                <button class="btn btn--primary" type="submit"><span data-button-label>Montar minha árvore</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+              </div>
+              <p class="repo-form__help" id="github-user-help">Somente dados públicos. Nenhum login é necessário.</p>
+              <p class="field__error" id="github-user-error"></p>
+              <p class="repo-form__status" role="status" data-form-status>Pronta para ler um perfil público.</p>
+            </form>
+          </div>
+          <div class="hero__stage tree-stage" data-tree-scene data-enter-media>
+            <div class="scene-fallback" data-scene-fallback role="img" aria-label="Árvore de Natal estilizada" hidden>
+              <span class="scene-fallback__top"></span><span class="scene-fallback__middle"></span><span class="scene-fallback__bottom"></span><span class="scene-fallback__trunk"></span>
+            </div>
+            <div class="tree-selection" data-tree-selection hidden>
+              <strong data-selection-name></strong>
+              <span data-selection-meta></span>
+              <a class="link" href="#arvore">Ver pontuação</a>
+            </div>
+            <div class="tree-tooltip" data-tree-tooltip role="tooltip" hidden>
+              <strong data-tooltip-name></strong>
+              <span data-tooltip-meta></span>
+            </div>
+            <p class="tree-help">Arraste para girar · clique em um enfeite</p>
+            <button class="tree-pause" type="button" data-tree-pause aria-pressed="false" aria-label="Pausar rotação da árvore"><span aria-hidden="true">Ⅱ</span><span>Pausar</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ground-surface" id="arvore" style="--h: 1; --hm: 1" aria-labelledby="arvore-h">
+      <div class="wrap">
+        <div class="section-head section-head--split">
+          <h2 id="arvore-h" tabindex="-1">Cada repositório vira um enfeite</h2>
+          <p data-app-summary>A lista e a ficha de pontuação aparecem depois da consulta.</p>
+        </div>
+        <div class="app ui repo-app fill" role="region" aria-label="Repositórios e pontuação">
+          <div class="app__pane app__pane--list">
+            <div class="repo-app__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <strong>Repositórios</strong>
+              <span class="repo-app__user" data-user-label>Nenhum usuário</span>
+            </div>
+            <div class="repo-list" data-repository-list></div>
+          </div>
+          <div class="app__pane app__pane--open">
+            <div class="repo-app__bar repo-app__bar--detail">
+              <strong>Pontuação</strong>
+              <span><b data-repo-count>0</b> repositórios · maior nota <b data-top-score>0</b></span>
+            </div>
+            <div class="repo-detail" data-repository-detail></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="processo" style="--hm: 2" aria-labelledby="processo-h">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="processo-h">Da API à árvore. <span class="muted">Três passos, sem caixa-preta.</span></h2>
+        </div>
+        <div class="grid process-grid">
+          <article class="card card--row m-nolift span-4">
+            <h3>Lê os repositórios</h3>
+            <p>Uma chamada pública traz os campos de até 100 projetos do proprietário.</p>
+            <div class="process-panel" role="img" aria-label="Pedido para a API pública do GitHub">
+              <span class="process-panel__method">GET</span>
+              <code>api.github.com/users/nome/repos</code>
+              <span class="process-panel__status"><i></i> Dados públicos</span>
+            </div>
+          </article>
+          <article class="card card--row m-nolift span-4">
+            <h3>Soma dez sinais</h3>
+            <p>Comunidade, atividade e metadados formam uma nota reproduzível de 0 a 100.</p>
+            <div class="process-panel process-panel--score" role="img" aria-label="Oito sinais somados em uma pontuação">
+              <div><span>Comunidade</span><i style="--v:72%"></i><b>30</b></div>
+              <div><span>Atividade</span><i style="--v:88%"></i><b>40</b></div>
+              <div><span>Metadados</span><i style="--v:60%"></i><b>30</b></div>
+              <strong>100</strong>
+            </div>
+          </article>
+          <article class="card card--row m-nolift span-4">
+            <h3>Troca o modelo 3D</h3>
+            <p>Cinco faixas escolhem os modelos CC0 e preservam o nome de cada projeto.</p>
+            <div class="process-panel process-panel--assets" role="img" aria-label="Modelos de biscoito, meia, bengala, presente e floco">
+              <span data-shape="cookie">0–19</span>
+              <span data-shape="stocking">20–39</span>
+              <span data-shape="candy">40–59</span>
+              <span data-shape="present">60–79</span>
+              <span data-shape="snow">80–100</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ground-inverse" id="pontuacao" style="--h: 1; --hm: 1" data-moment="line-carries-colour" data-moment-opts='{"from":"base"}' aria-labelledby="pontuacao-h">
+      <div class="wrap score-section">
+        <div class="section-head section-head--split">
+          <h2 id="pontuacao-h">A nota muda o enfeite</h2>
+          <p>Projetos arquivados ficam fora. Nenhum sinal isolado decide o resultado.</p>
+        </div>
+        <div class="score-map">
+          <div class="score-map__rail" aria-hidden="true"><i></i></div>
+          <article class="score-tier" data-tier="snow"><span class="score-tier__range">80–100</span><span class="score-tier__model" aria-hidden="true"></span><h3>Floco de neve</h3><p>Sinais públicos mais completos.</p></article>
+          <article class="score-tier" data-tier="present"><span class="score-tier__range">60–79</span><span class="score-tier__model" aria-hidden="true"></span><h3>Presente</h3><p>Boa atividade e metadados.</p></article>
+          <article class="score-tier" data-tier="candy"><span class="score-tier__range">40–59</span><span class="score-tier__model" aria-hidden="true"></span><h3>Bengala</h3><p>Parte dos sinais está presente.</p></article>
+          <article class="score-tier" data-tier="stocking"><span class="score-tier__range">20–39</span><span class="score-tier__model" aria-hidden="true"></span><h3>Meia</h3><p>Poucos campos públicos.</p></article>
+          <article class="score-tier" data-tier="cookie"><span class="score-tier__range">0–19</span><span class="score-tier__model" aria-hidden="true"></span><h3>Biscoito</h3><p>Pouca atividade recente.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer closing footer--statement" id="contato" aria-labelledby="close-h">
+    <div class="wrap">
+      <div class="closing__cta close--type">
+        <div class="section-head">
+          <h2 id="close-h">Monte sua árvore de repositórios</h2>
+          <p>Você precisa apenas de um nome público do GitHub.</p>
+        </div>
+        <a class="btn btn--primary btn--xl btn--wide" href="#top">Montar minha árvore<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <div class="closing__links">
+        <div class="grid">
+          <div class="span-4 stack-4">
+            <a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>Repoel</a>
+            <p class="footer__lede">Árvores 3D feitas com dados públicos.</p>
+          </div>
+          <div class="span-2 footer__col"><h3>Produto</h3><ul><li><a href="#arvore">Árvore</a></li><li><a href="#processo">Processo</a></li></ul></div>
+          <div class="span-2 footer__col"><h3>Regras</h3><ul><li><a href="#pontuacao">Pontuação</a></li><li><a href="#top">Novo usuário</a></li></ul></div>
+          <div class="span-4 footer__col"><h3>Dados</h3><ul><li>A consulta ocorre no navegador.</li><li>Nenhum login é solicitado.</li></ul></div>
+        </div>
+        <div class="footer__legal">
+          <span>&copy; 2026 Repoel</span>
+          <details class="credits"><summary>Modelos 3D CC0 por Kenney; renderização com Three.js.</summary><p><a href="https://kenney.nl/assets/holiday-kit" target="_blank" rel="noreferrer">Holiday Kit da Kenney</a> · <a href="https://threejs.org/" target="_blank" rel="noreferrer">Three.js</a>. Nomes e marcas pertencem aos seus titulares.</p></details>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/system.js"></script>
+  <script type="module" src="/assets/motion/motion.js"></script>
+  <script type="module" src="/assets/layout/layout.js"></script>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

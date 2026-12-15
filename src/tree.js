@@ -72,7 +72,7 @@ export async function createRepositoryTree({ container, pauseButton, tooltip, on
   container.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-3.35, 3.35, 6.25, -0.45, 0.1, 50);
+  const camera = new THREE.OrthographicCamera(-3.55, 3.55, 6.52, -0.58, 0.1, 50);
   camera.position.set(0, 2.75, 20);
   camera.rotation.x = -0.137;
   const key = new THREE.DirectionalLight(0xfff3df, 2.18);
@@ -81,7 +81,7 @@ export async function createRepositoryTree({ container, pauseButton, tooltip, on
   rim.position.set(3, 3, -4);
   scene.add(new THREE.HemisphereLight(0xf5fbff, 0xcbdeff, 1.59), key, rim);
 
-  const { root, leaves, slots, decorate } = buildDiorama(scene);
+  const { root, leaves, slots, decorate, snowmanGroup } = buildDiorama(scene);
   const ornamentsRoot = new THREE.Group();
   root.add(ornamentsRoot);
   const loader = new GLTFLoader();
@@ -240,7 +240,7 @@ export async function createRepositoryTree({ container, pauseButton, tooltip, on
     pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
     return ornamentsRoot.children.length
-      ? raycaster.intersectObjects([ornamentsRoot, leaves], true)[0]
+      ? raycaster.intersectObjects([ornamentsRoot, leaves, snowmanGroup], true)[0]
       : null;
   }
 

@@ -86,21 +86,25 @@ function present(parent, x, z, angle, size, color, ribbon) {
   ball(gift, ribbon, 0, 0.6, 0, 0.13);
 }
 
-function snowman(parent) {
-  const man = add(parent, new THREE.Group(), -2.02, 0, 1.04);
+function snowman(parent, map) {
+  // Keep both arms outside the path swept by the lowest ornaments.
+  const man = add(parent, new THREE.Group(), -2.79, 0, 2.04);
   man.rotation.y = 0.29;
+  man.scale.setScalar(0.94);
+  shadow(parent, map, man.position.x, man.position.z, 1.55, 2.4);
   ball(man, snow, 0, 0.48, 0, 0.57, 0.53, 0.54);
   ball(man, snow, 0, 1.24, 0, 0.49, 0.46, 0.47);
   for (const side of [-1, 1]) {
     ball(man, ink, side * 0.175, 1.29, 0.43, 0.047, 0.062, 0.047);
     ball(man, 0xff8890, side * 0.28, 1.19, 0.38, 0.076, 0.043, 0.026).rotation.y = side * 0.6;
+    const waving = side === -1;
     tube(
       man,
       0x813926,
       [
         [0.4 * side, 0.57, 0],
-        [0.61 * side, 0.73, 0],
-        [0.8 * side, 0.93, 0],
+        [0.62 * side, 0.76, 0],
+        waving ? [-0.66, 1.03, 0] : [0.8, 0.93, 0],
       ],
       0.032,
     );
@@ -108,8 +112,8 @@ function snowman(parent) {
       man,
       0x813926,
       [
-        [0.703 * side, 0.83, 0],
-        [0.84 * side, 0.83, 0],
+        waving ? [-0.64, 0.83, 0] : [0.69, 0.83, 0],
+        waving ? [-0.75, 0.93, 0] : [0.84, 0.83, 0],
       ],
       0.028,
     );
@@ -143,6 +147,7 @@ function snowman(parent) {
   ball(hat, snow, 0, 0.587, 0, 0.158);
   for (let i = -3; i <= 3; i++)
     ball(hat, 0xff5261, i * 0.109, 0.223, Math.sqrt(0.18 - (i * 0.109) ** 2), 0.02, 0.04, 0.025);
+  return man;
 }
 
 // Each skirt is a surface of revolution with rounded scallops and a shaded underside.
@@ -305,9 +310,8 @@ export function buildDiorama(scene) {
   lights(root, map);
   topper(scene, map);
   shadow(scene, map, 0, 0, 6, 5.6);
-  shadow(scene, map, -2, 1, 2.1, 2.8);
   shadow(scene, map, 1.74, 1, 3, 3.5);
-  snowman(scene);
+  const snowmanGroup = snowman(scene, map);
   present(scene, 2.02, 1.24, -0.32, 0.85, red, gold);
   present(scene, 1.38, 2.02, 0.25, 0.64, gold, red);
   present(scene, 2.45, 2.02, -0.22, 0.52, 0x19b5cc, snow);
@@ -368,5 +372,5 @@ export function buildDiorama(scene) {
     baubles.computeBoundingSphere();
   }
   decorate(new Set());
-  return { root, leaves, slots, decorate };
+  return { root, leaves, slots, decorate, snowmanGroup };
 }

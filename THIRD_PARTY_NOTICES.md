@@ -15,3 +15,9 @@ This project uses [Three.js](https://threejs.org/), distributed under the MIT Li
 ## Frontend design runtime
 
 The files retained under `public/assets/` provide the local layout, motion and page-system runtime used by this project. Unused demos, effects, photographs, browser profiles and generated screenshots are excluded from version control.
+
+## Fonts and GitHub mark
+
+Fredoka, Nunito and Caveat are bundled via Fontsource. The SIL Open Font License and copyright notices for each family are included in `public/licenses/`.
+
+The GitHub mark in the profile field identifies the source of public repository data. It belongs to GitHub.

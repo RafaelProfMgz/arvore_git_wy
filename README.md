@@ -4,12 +4,16 @@
 
 ## Recursos
 
-- árvore interativa em Three.js, com rotação, pausa e seleção por clique;
+- cena de Natal em Three.js, com rotação, pausa e seleção por toque ou clique;
+- cartão PNG de 1080 × 1920 com a árvore no ângulo escolhido, @, totais de repositórios e estrelas e cinco opções de frase;
+- download do cartão, compartilhamento nativo quando disponível e link direto para um perfil (`?user=octocat`);
 - modelos 3D CC0 do Holiday Kit da Kenney;
 - tooltip, brilho e ampliação dos enfeites no hover;
 - consulta direta à API pública do GitHub, sem token;
 - layout responsivo e suporte a `prefers-reduced-motion`;
 - pontuação explicável de 0 a 100.
+
+O cartão é gerado no navegador. O link consulta o GitHub de novo e pode mostrar dados atualizados. Para publicar no Instagram, salve a imagem ou use a opção de enviar no dispositivo. Sem WebGL, a prévia da árvore é estática e os dados do perfil continuam disponíveis.
 
 ## Pontuação
 
@@ -52,10 +56,12 @@ O build de produção é gerado em `dist/`, que não deve ser versionado.
 
 - `src/github.js`: consulta e consolidação da atividade pública;
 - `src/score.js`: cálculo da nota e escolha do enfeite;
-- `src/tree.js`: cena Three.js e interação com os modelos;
+- `src/tree.js` e `src/diorama.js`: cena Three.js e interação com os modelos;
+- `src/winter.js`: paisagem da página e do cartão;
+- `src/share.js`: criação do PNG e compartilhamento;
 - `src/app.js`: formulário e atualização da interface;
 - `public/assets/models/`: modelos necessários em tempo de execução;
-- `tests/`: testes das regras de pontuação e eventos.
+- `tests/`: testes das regras de pontuação, eventos e compartilhamento.
 
 ## Créditos
 

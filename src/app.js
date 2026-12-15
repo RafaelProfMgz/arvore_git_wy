@@ -1,3 +1,5 @@
+import { mountWinter } from './winter.js';
+import { profileFacts, setupSharing } from './share.js';
 import { fetchRepositories, GitHubRequestError } from './github.js';
 import { scoreRepositories } from './score.js';
 import { createRepositoryTree } from './tree.js';
@@ -16,16 +18,21 @@ const treeTooltip = document.querySelector('[data-tree-tooltip]');
 const repositoryList = document.querySelector('[data-repository-list]');
 const repositoryDetail = document.querySelector('[data-repository-detail]');
 const appSummary = document.querySelector('[data-app-summary]');
-const resultsHeading = document.querySelector('#arvore-h');
+const results = document.querySelector('#arvore');
+const result = document.querySelector('[data-result]');
+const create = document.querySelector('[data-create]');
+const owner = result.querySelector('[data-owner]');
+const back = document.querySelector('[data-back]');
 const repoCount = document.querySelector('[data-repo-count]');
 const topScore = document.querySelector('[data-top-score]');
 const userLabel = document.querySelector('[data-user-label]');
 
-let activeRequest = null;
+mountWinter();
+let currentUser = '';
 let currentRepositories = [];
 let selectedRepository = null;
 
-const tree = await createRepositoryTree({
+const treeReady = createRepositoryTree({
   container: scene,
   pauseButton,
   tooltip: treeTooltip,
@@ -36,12 +43,20 @@ const tree = await createRepositoryTree({
     scene.dataset.ready = 'true';
   },
   onError() {
-    formStatus.textContent = 'A prévia 3D não abriu neste navegador. A análise dos repositórios continua disponível.';
+    scene.dataset.ready = 'false';
   },
 });
 
+let tree;
+treeReady.then((ready) => {
+  tree = ready;
+  setupSharing(tree, () => ({ username: currentUser, repositories: currentRepositories }));
+});
+
 function formatNumber(value) {
-  return new Intl.NumberFormat('pt-BR', { notation: value > 9_999 ? 'compact' : 'standard' }).format(value ?? 0);
+  return new Intl.NumberFormat('pt-BR', { notation: value > 9_999 ? 'compact' : 'standard' }).format(
+    value ?? 0,
+  );
 }
 
 function element(tag, className, text) {
@@ -60,32 +75,14 @@ function setLoading(loading) {
   form.setAttribute('aria-busy', String(loading));
   input.disabled = loading;
   submitButton.disabled = loading;
-  submitButton.querySelector('[data-button-label]').textContent = loading ? 'Lendo repositórios' : 'Montar minha árvore';
-}
-
-function renderEmptyState() {
-  repositoryList.replaceChildren();
-  const empty = element('div', 'repo-empty');
-  empty.append(
-    element('p', 'repo-empty__title', 'A árvore começa pelo usuário.'),
-    element('p', 'repo-empty__text', 'Digite um nome do GitHub acima. A lista e a ficha de pontuação aparecem aqui.'),
-  );
-  repositoryList.append(empty);
-
-  repositoryDetail.replaceChildren();
-  const intro = element('div', 'repo-detail__empty');
-  intro.append(
-    element('p', 't-label muted', 'Pontuação aberta'),
-    element('h3', '', 'O cálculo usa dez sinais públicos'),
-    element('p', '', 'Estrelas, forks, commits, PRs, atividade e metadados somam até 100 pontos.'),
-  );
-  repositoryDetail.append(intro);
+  submitButton.querySelector('[data-button-label]').textContent = loading
+    ? 'Montando a árvore…'
+    : 'Criar minha árvore';
 }
 
 function renderRepositoryList() {
   repositoryList.replaceChildren();
-  const visibleRepositories = currentRepositories.slice(0, 9);
-  visibleRepositories.forEach((repository) => {
+  currentRepositories.forEach((repository) => {
     const button = element('button', 'repo-row');
     button.type = 'button';
     button.dataset.repositoryId = String(repository.id);
@@ -99,11 +96,6 @@ function renderRepositoryList() {
     button.addEventListener('click', () => selectRepository(repository));
     repositoryList.append(button);
   });
-
-  if (currentRepositories.length > visibleRepositories.length) {
-    const remaining = element('p', 'repo-list__remaining', `Mais ${currentRepositories.length - visibleRepositories.length} repositórios estão na árvore 3D.`);
-    repositoryList.append(remaining);
-  }
 }
 
 const partLabels = {
@@ -137,21 +129,38 @@ function renderRepositoryDetail(repository) {
 
   const head = element('div', 'repo-detail__head');
   const titleGroup = element('div', 'stack-2');
-  titleGroup.append(
-    element('p', 't-label muted', repository.tier.label),
-    element('h3', '', repository.name),
-  );
+  titleGroup.append(element('p', 't-label muted', repository.tier.label), element('h3', '', repository.name));
   const score = element('strong', 'repo-detail__score', String(repository.score));
   score.setAttribute('aria-label', `${repository.score} de 100 pontos`);
   head.append(titleGroup, score);
 
-  const description = element('p', 'repo-detail__description', repository.description || 'Este repositório não tem descrição pública.');
+  const description = element(
+    'p',
+    'repo-detail__description',
+    repository.description || 'Este repositório não tem descrição pública.',
+  );
   const facts = element('div', 'repo-detail__facts');
   facts.append(
-    element('span', '', `${formatNumber(repository.stargazers_count)} estrelas`),
-    element('span', '', `${formatNumber(repository.forks_count)} forks`),
-    element('span', '', `${formatNumber(repository.recent_commits)} commits recentes`),
-    element('span', '', `${formatNumber(repository.recent_pull_requests)} PRs recentes`),
+    element(
+      'span',
+      '',
+      `${formatNumber(repository.stargazers_count)} ${repository.stargazers_count === 1 ? 'estrela' : 'estrelas'}`,
+    ),
+    element(
+      'span',
+      '',
+      `${formatNumber(repository.forks_count)} ${repository.forks_count === 1 ? 'fork' : 'forks'}`,
+    ),
+    element(
+      'span',
+      '',
+      `${formatNumber(repository.recent_commits)} ${repository.recent_commits === 1 ? 'commit recente' : 'commits recentes'}`,
+    ),
+    element(
+      'span',
+      '',
+      `${formatNumber(repository.recent_pull_requests)} ${repository.recent_pull_requests === 1 ? 'PR recente' : 'PRs recentes'}`,
+    ),
   );
 
   const breakdown = element('dl', 'score-breakdown');
@@ -187,74 +196,104 @@ function updateSelectionPanel(repository) {
 
 function selectRepository(repository, { fromTree = false } = {}) {
   selectedRepository = repository;
-  renderRepositoryList();
+  for (const button of repositoryList.children) {
+    const active = button.dataset.repositoryId === String(repository.id);
+    button.setAttribute('aria-pressed', String(active));
+    if (active && fromTree) repositoryList.scrollTop = button.offsetTop - button.offsetHeight;
+  }
+  repositoryDetail.scrollTop = 0;
   renderRepositoryDetail(repository);
   updateSelectionPanel(repository);
   if (!fromTree) tree.selectRepository(repository);
 }
 
 function updateSummary(username) {
-  repoCount.textContent = String(currentRepositories.length);
+  repoCount.textContent =
+    currentRepositories.length === 1 ? '1 repositório' : `${currentRepositories.length} repositórios`;
   topScore.textContent = currentRepositories.length ? String(currentRepositories[0].score) : '0';
   userLabel.textContent = `@${username}`;
-  appSummary.textContent = `${currentRepositories.length} repositórios ativos de @${username}, ordenados pela pontuação.`;
+  appSummary.textContent = 'Escolha um projeto para ver de onde vieram os pontos.';
+  owner.textContent = '@' + username;
+  result.querySelector('[data-facts]').textContent = profileFacts(currentRepositories);
 }
 
-async function buildTree(rawUsername, { updateUrl = true, moveToResults = true } = {}) {
-  activeRequest?.abort();
-  activeRequest = new AbortController();
+function setProfile(username) {
+  currentUser = username;
+  create.hidden = Boolean(username);
+  result.hidden = results.hidden = !username;
+  back.textContent = username ? 'Voltar à árvore' : 'Criar minha árvore';
+  const url = new URL(location.href);
+  if (username) url.searchParams.set('user', username);
+  else url.searchParams.delete('user');
+  url.hash = '';
+  history.replaceState(null, '', url);
+  window.scrollTo(0, 0);
+}
+
+async function buildTree(rawUsername, fromLink = false) {
+  if (submitButton.disabled) return;
   setFieldError();
   setLoading(true);
-  formStatus.textContent = 'Lendo dados públicos do GitHub.';
-
+  formStatus.textContent = '';
   try {
-    const { username, repositories, recentActivityComplete } = await fetchRepositories(rawUsername, { signal: activeRequest.signal });
+    const [{ username, repositories, recentActivityComplete }] = await Promise.all([
+      fetchRepositories(rawUsername),
+      treeReady,
+    ]);
     currentRepositories = scoreRepositories(repositories);
     if (!currentRepositories.length) {
-      throw new GitHubRequestError('Esse usuário não tem repositórios públicos ativos para decorar.', 'empty');
+      throw new GitHubRequestError(
+        'Esse usuário não tem repositórios públicos ativos para decorar.',
+        'empty',
+      );
     }
 
     selectedRepository = currentRepositories[0];
     tree.setRepositories(currentRepositories);
-    tree.selectRepository(selectedRepository);
     renderRepositoryList();
     renderRepositoryDetail(selectedRepository);
-    updateSelectionPanel(selectedRepository);
     updateSummary(username);
-    formStatus.textContent = recentActivityComplete
-      ? `Árvore montada com ${currentRepositories.length} repositórios públicos.`
-      : `Árvore montada com ${currentRepositories.length} repositórios. A atividade recente veio incompleta do GitHub.`;
-
-    if (updateUrl) {
-      const url = new URL(window.location.href);
-      url.searchParams.set('user', username);
-      history.replaceState({}, '', url);
-    }
-    if (moveToResults) {
-      document.querySelector('#arvore').scrollIntoView({ block: 'start', behavior: 'auto' });
-      resultsHeading.focus({ preventScroll: true });
-    }
+    setProfile(username);
+    if (!fromLink) result.querySelector('button').focus({ preventScroll: true });
+    if (!recentActivityComplete) formStatus.textContent = 'Parte da atividade recente ficou de fora.';
+    if (scene.dataset.ready === 'false')
+      formStatus.textContent += ' Prévia estática. A pontuação está disponível abaixo.';
   } catch (error) {
-    if (error.name === 'AbortError') return;
-    const message = error instanceof GitHubRequestError
-      ? error.message
-      : 'Não foi possível montar a árvore. Verifique sua conexão e tente novamente.';
-    setFieldError(message);
-    formStatus.textContent = message;
-    input.focus();
+    setFieldError(
+      error instanceof GitHubRequestError
+        ? error.message
+        : 'Não foi possível montar a árvore. Verifique sua conexão e tente novamente.',
+    );
   } finally {
     setLoading(false);
+    if (!currentUser) input.focus();
   }
 }
 
+selectionPanel.querySelector('button').onclick = () => {
+  updateSelectionPanel(null);
+  tree.selectRepository(null);
+};
+
+document.querySelector('[data-reset]').onclick = () => {
+  tree.setRepositories([]);
+  updateSelectionPanel(null);
+  currentRepositories = [];
+  selectedRepository = null;
+  formStatus.textContent = '';
+  setProfile('');
+  form.reset();
+  input.focus({ preventScroll: true });
+};
+
+input.addEventListener('input', () => setFieldError());
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   buildTree(input.value);
 });
 
-renderEmptyState();
-const initialUser = new URL(window.location.href).searchParams.get('user');
+const initialUser = new URL(location.href).searchParams.get('user');
 if (initialUser) {
   input.value = initialUser;
-  buildTree(initialUser, { updateUrl: false, moveToResults: false });
+  buildTree(initialUser, true);
 }
